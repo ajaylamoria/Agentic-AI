@@ -1,0 +1,2 @@
+1. Messages in memory
+2. Streaming
