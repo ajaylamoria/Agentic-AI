@@ -1105,5 +1105,87 @@ G.snip = {
 "src": "crossexam-project/README.md",
 "colab": ""
 }
+},
+"44": {
+"0": {
+"code": "class Order(TypedDict):\n    dish: str\n    log: Annotated[list[str], operator.add]   # every step adds a line\ndef take_order(state: Order):\n    return {\"log\": [f\"took the order: {state['dish']}\"]}\ndef cook(state: Order):\n    return {\"log\": [f\"cooked the {state['dish']}\"]}\ndef deliver(state: Order):\n    return {\"log\": [\"delivered\"]}\n\nforgetful = builder.compile()",
+"lang": "python",
+"src": "colab/2026-12-19-langgraph-checkpointer-and-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-19-langgraph-checkpointer-and-store.ipynb"
+},
+"1": {
+"code": "from langgraph.checkpoint.memory import InMemorySaver\n\ngraph = builder.compile(checkpointer=InMemorySaver())  # save a snapshot...\n\nconfig = {\"configurable\": {\"thread_id\": \"order-1\"}}\n\nfor snap in reversed(list(graph.get_state_history(config))):  # oldest first\n    print(f\"step {snap.metadata['step']:>2} | next {snap.next} | {snap.values}\")",
+"lang": "python",
+"src": "colab/2026-12-19-langgraph-checkpointer-and-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-19-langgraph-checkpointer-and-store.ipynb"
+},
+"2": {
+"code": "def cook(state: Order):\n    runs[\"cook\"] += 1\n    return {\"log\": [f\"cooked the {state['dish']}\"]}\n\ndef pack_drinks(state: Order):\n    runs[\"pack_drinks\"] += 1\n    if not fridge_ok:\n        raise RuntimeError(\"the drinks fridge is jammed\")\n    return {\"log\": [\"packed the drinks\"]}\n\ntry:\n    rush.invoke({\"dish\": \"pizza\", \"log\": []}, rush_config)\nexcept RuntimeError as err:\n    print(\"failed:\", err)\n\nprint(rush.invoke(None,rush_config)[\"log\"])",
+"lang": "python",
+"src": "colab/2026-12-19-langgraph-checkpointer-and-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-19-langgraph-checkpointer-and-store.ipynb"
+},
+"3": {
+"code": "mayank = {\"configurable\": {\"thread_id\": \"mayank\"}}\nsam = {\"configurable\": {\"thread_id\": \"sam\"}}\n\n# new input on the same thread: dish is replaced, log keeps growing\ngraph.invoke({\"dish\": \"dessert\", \"log\": []}, mayank)\n\ntry:\n    graph.invoke({\"dish\": \"pizza\", \"log\": []})          # no thread_id\nexcept ValueError as err:\n    print(\"ValueError:\", str(err).splitlines()[0])",
+"lang": "python",
+"src": "colab/2026-12-19-langgraph-checkpointer-and-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-19-langgraph-checkpointer-and-store.ipynb"
+},
+"4": {
+"code": "graph.update_state(mayank, {\"dish\": \"calzone\", \"log\": [\"dish corrected\"]})\n\nsnapshot = graph.get_state(mayank)\nprint(snapshot.values)\nprint(\"source:\", snapshot.metadata[\"source\"])       # \"update\", not a node\nprint(len(list(graph.get_state_history(config))), \"checkpoints\")  # one more",
+"lang": "python",
+"src": "colab/2026-12-19-langgraph-checkpointer-and-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-19-langgraph-checkpointer-and-store.ipynb"
+},
+"5": {
+"code": "import os, tempfile\nfrom langgraph.checkpoint.sqlite import SqliteSaver\n\ndb_path = os.path.join(tempfile.mkdtemp(), \"orders.sqlite\")\n\nwith SqliteSaver.from_conn_string(db_path) as saver:     # session 1: run, close\n    order_graph = builder.compile(checkpointer=saver)\n    order_graph.invoke({\"dish\": \"pizza\", \"log\": []}, config)\n\nwith SqliteSaver.from_conn_string(db_path) as saver:     # session 2: a new saver\n    print(builder.compile(checkpointer=saver).get_state(config).values)",
+"lang": "python",
+"src": "colab/2026-12-19-langgraph-checkpointer-and-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-19-langgraph-checkpointer-and-store.ipynb"
+},
+"6": {
+"code": "def call_model_trimmed(state: MessagesState):\n    messages = trim_messages(\n        state[\"messages\"],\n        strategy=\"last\",\n        token_counter=count_tokens_approximately,\n        max_tokens=40,\n        start_on=\"human\",\n        end_on=(\"human\", \"tool\"),\n    )\n    return {\"messages\": [model.invoke(messages)]}\n\nfrom langchain.messages import RemoveMessage\n\ndef delete_messages(state: MessagesState):\n    messages = state[\"messages\"]\n    if len(messages) > 2:\n        # remove the earliest messages, keep the last two\n        return {\"messages\": [RemoveMessage(id=m.id)\n                             for m in messages[:-2]]}\n\nfrom langchain.messages import HumanMessage\n\nclass State(MessagesState):\n    summary: str\n\ndef summarize_conversation(state: State):\n    summary = state.get(\"summary\", \"\")\n    if summary:\n        summary_message = (\n            f\"This is a summary of the conversation to date: {summary}\\n\\n\"\n            \"Extend the summary by taking into account the new messages above:\"\n        )\n    else:\n        summary_message = \"Create a summary of the conversation above:\"\n\n    messages = state[\"messages\"] + [HumanMessage(content=summary_message)]\n    response = model.invoke(messages)\n\n    # Delete all but the 2 most recent messages\n    delete_messages = [RemoveMessage(id=m.id) for m in state[\"messages\"][:-2]]\n    return {\"summary\": response.content, \"messages\": delete_messages}",
+"lang": "python",
+"src": "colab/2026-12-19-langgraph-checkpointer-and-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-19-langgraph-checkpointer-and-store.ipynb"
+}
+},
+"45": {
+"0": {
+"code": "from langgraph.store.memory import InMemoryStore\n\nstore = InMemoryStore()\nnamespace = (\"Mayank\", \"preferences\")\nnamespace_mayank_memories=  (\"Mayank\", \"memories\")\n\nstore.put(namespace, \"1\", {\"text\": \"No onions on anything\"})\nstore.put(namespace, \"2\", {\"text\": \"Refunds go to the FoodieDesk wallet\"})\nstore.put((\"Sam\", \"preferences\"), \"1\", {\"text\": \"Extra spicy\"})",
+"lang": "python",
+"src": "colab/2026-12-20-langgraph-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-20-langgraph-store.ipynb"
+},
+"1": {
+"code": "print(item.value, \"| key:\", item.key, \"| namespace:\", item.namespace)\n\nfor item in store.search(namespace):                             # everything in one namespace\n    print(item.key, item.value)\n\nprint(len(store.search((\"Mayank\",))), \"items under the ('Mayank',) prefix\")\n\nprint(store.list_namespaces())",
+"lang": "python",
+"src": "colab/2026-12-20-langgraph-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-20-langgraph-store.ipynb"
+},
+"2": {
+"code": "import re\n\nVOCAB = [\"pizza\", \"italian\", \"spicy\", \"vegan\", \"onions\", \"wallet\", \"bank\", \"refunds\", \"food\", \"eat\"]\n\ndef keyword_embed(texts: list[str]) -> list[list[float]]:\n    \"\"\"One number per vocabulary word: 1.0 if the word appears, else 0.0.\"\"\"\n    return [[float(w in re.findall(r\"[a-z]+\", t.lower())) for w in VOCAB] for t in texts]\n\nsemantic = InMemoryStore(index={\"embed\": keyword_embed, \"dims\": len(VOCAB)})\nns = (\"Mayank\", \"preferences\")\nsemantic.put(ns, \"1\", {\"text\": \"No onions on anything\"})\nsemantic.put(ns, \"2\", {\"text\": \"Refunds go to the FoodieDesk wallet\"})\nsemantic.put(ns, \"3\", {\"text\": \"Loves Italian food, especially pizza\"})\n\nfor item in semantic.search(ns, query=\"what food do they like to eat?\", limit=2):\n    print(round(item.score, 2), item.value[\"text\"])",
+"lang": "python",
+"src": "modules/08-langgraph/LangGraph-Notebooks/03-memory-streaming/3.3_long_term_memory.ipynb",
+"colab": ""
+},
+"3": {
+"code": "from dataclasses import dataclass\nfrom typing_extensions import TypedDict\nfrom langgraph.graph import StateGraph, START, END\nfrom langgraph.runtime import Runtime\nfrom langgraph.checkpoint.memory import InMemorySaver\nfrom langgraph.store.memory import InMemoryStore\n\n@dataclass\nclass CustomerContext:\n    customer: str = \"guest\"\n\nclass Turn(TypedDict):\n    text: str\n    reply: str\n\ndef desk(state: Turn, runtime: Runtime[CustomerContext]):\n    who = runtime.context.customer\n    namespace = (who, \"preferences\")            # one drawer per customer\n    if state[\"text\"].startswith(\"remember \"):\n        fact = state[\"text\"][len(\"remember \"):]\n        key = str(len(runtime.store.search(namespace)) + 1)\n        runtime.store.put(namespace, key, {\"text\": fact})\n        return {\"reply\": f\"Saved for {who}: {fact}\"}\n    known = [i.value[\"text\"] for i in runtime.store.search(namespace)]\n    return {\"reply\": f\"What I know about {who}: {known}\"}\n\nbuilder = StateGraph(Turn, context_schema=CustomerContext)\nbuilder.add_node(desk)\nbuilder.add_edge(START, \"desk\")\nbuilder.add_edge(\"desk\", END)\n# ... (continues in the notebook)",
+"lang": "python",
+"src": "colab/2026-12-20-langgraph-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-20-langgraph-store.ipynb"
+},
+"4": {
+"code": "import operator\nfrom typing import Annotated\nfrom typing_extensions import TypedDict\nfrom langgraph.graph import StateGraph, START\nfrom langgraph.config import get_stream_writer\nimport time\n\nclass Order(TypedDict):\n    dish: str\n    log: Annotated[list[str], operator.add]\n\ndef take_order(state: Order):\n    return {\"log\": [f\"took the order: {state['dish']}\"]}\n\ndef cook(state: Order):\n    writer = get_stream_writer()           # send progress while working\n\n    for done in (\"50%\", \"100%\"):\n        writer({\"oven\": done})\n        time.sleep(5)\n    return {\"log\": [f\"cooked the {state['dish']}\"]}\n\ndef deliver(state: Order):\n    return {\"log\": [\"delivered\"]}\n\norder = {\"dish\": \"pizza\", \"log\": []}\nfor mode in (\"updates\", \"values\", \"custom\"):\n    print(\"---\", mode)\n    for part in graph.stream(order, stream_mode=mode, version=\"v2\"):\n        print(part[\"data\"])\n\n# a tracker screen: progress lines and finished steps, in one loop\nfor part in graph.stream(order, stream_mode=[\"updates\", \"custom\"],\n                         version=\"v2\"):\n    if part[\"type\"] == \"custom\":\n        print(\"⏳ oven\", part[\"data\"][\"oven\"])\n    else:\n        print(\"✔\", list(part[\"data\"])[0])",
+"lang": "python",
+"src": "colab/2026-12-20-langgraph-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-20-langgraph-store.ipynb"
+},
+"5": {
+"code": "for part in graph.stream(order, stream_mode=[\"updates\", \"values\"],version=\"v2\"):\n    print(part)\n\nfor part in chat.stream(\n        {\"messages\": [{\"role\": \"user\", \"content\": \"Where is my food?\"}]},\n        stream_mode=\"messages\", version=\"v2\"):\n    time.sleep(0.5)\n    chunk, metadata = part[\"data\"]\n    if metadata[\"langgraph_node\"] == \"write_reply\":   # the customer-facing node\n        print(chunk.content, end=\"\", flush=True)",
+"lang": "python",
+"src": "colab/2026-12-20-langgraph-store.ipynb",
+"colab": "https://colab.research.google.com/github/mayank953/Live-Class-2026/blob/main/colab/2026-12-20-langgraph-store.ipynb"
+}
 }
 };

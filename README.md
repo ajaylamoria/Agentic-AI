@@ -49,7 +49,7 @@ Already cloned? `git pull` brings the latest classes. Folder names changed in De
 | **MCP in LangChain and multi-agent patterns** | 23–25 | Using MCP servers from LangChain agents, then the main multi-agent patterns: subagents, handoffs, routers and skills. | [`modules/05-langchain-mcp-and-multi-agent/`](modules/05-langchain-mcp-and-multi-agent) |
 | **Project 1: Meridian AI** | 26–32 | An end-to-end audit assistant: settings and logging, RAG, LangChain agents, FastAPI, a React screen, Docker and Google Cloud. | [`modules/06-meridian-ai/`](modules/06-meridian-ai) · [project repo](https://github.com/mayank953/meridian-ai-learner) |
 | **Project 2: CrossExam** | 33–38 | A forward-deployed-engineer build from a client problem to a cloud deployment, one git branch per build step. | [`modules/07-crossexam/`](modules/07-crossexam) · [project repo](https://github.com/mayank953/crossexam-project) |
-| **LangGraph** | 39–43 | State, nodes and edges, control flow, memory and streaming, human-in-the-loop, subagents and shipping a graph. | [`modules/08-langgraph/`](modules/08-langgraph) |
+| **LangGraph** | 39–45 | State, nodes and edges, control flow, memory and streaming, human-in-the-loop, subagents and shipping a graph. | [`modules/08-langgraph/`](modules/08-langgraph) |
 <!-- END GENERATED: modules -->
 
 ## Classes
@@ -118,7 +118,7 @@ Already cloned? `git pull` brings the latest classes. Folder names changed in De
 | # | Date | Class | What it covered |
 |---|---|---|---|
 | 33 | Sun 1 | [CrossExam kickoff: the FDE view, client and solution map](classes/2026-11-01-crossexam-kickoff-the-fde-view-client-and.md) | A new project starts, taught as a Forward Deployed Engineer would meet it: a vague client request, the papers, the three failure cases, then a map of the solution and the repo. |
-| 34 | Sat 14 | [CrossExam: from vague ask to problem, Step 0 setup](classes/2026-11-14-crossexam-from-vague-aYOUR_OPENAI_API_KEY.md) | The class recapped the two-layer design, defined the client's paper vocabulary and demo data, then ran Step 0 (clone, make setup, make check) and closed with a long Q&A. |
+| 34 | Sat 14 | [CrossExam: from vague ask to problem, Step 0 setup](classes/2026-11-14-crossexam-from-vague-ask-to-problem-step-0-setup.md) | The class recapped the two-layer design, defined the client's paper vocabulary and demo data, then ran Step 0 (clone, make setup, make check) and closed with a long Q&A. |
 | 35 | Sun 15 | [CrossExam build: one agent, fingerprint, read cheaply, split](classes/2026-11-15-crossexam-build-one-agent-fingerprint-read.md) | The first hands-on CrossExam class: Step 1 (one agent), Step 2 (kind, fingerprint, saved results), and Steps 3A and 3B (read cheaply, split a bundle by title). |
 | 36 | Sat 21 | [CrossExam: validate, group, match, then API + DB + screen](classes/2026-11-21-crossexam-validate-group-match-then-api-db.md) | The class finished CrossExam Step 3 (check, group, match) and built Step 4, which puts the same logic behind FastAPI, Postgres and a one-page screen. |
 | 37 | Sun 22 | [CrossExam: queues, approval agent, observability](classes/2026-11-22-crossexam-queues-approval-agent-observability.md) | Steps 5, 6 and 7 of the CrossExam project: make it fail-proof with Redis and Celery, add a role-gated approval agent, then add monitoring. |
@@ -133,6 +133,8 @@ Already cloned? `git pull` brings the latest classes. Folder names changed in De
 | 41 | Sun 6 | [LangGraph foundations: help desk graph and tracing](classes/2026-12-06-langgraph-foundations-help-desk-graph-and.md) | create_agent shown to be a LangGraph graph, then a small three-route help desk graph built, traced in LangSmith and run in Studio and Agent Chat UI. |
 | 42 | Sat 12 | [LangGraph control flow: super-steps, reducers, joins](classes/2026-12-12-langgraph-control-flow-super-steps-reducers.md) | A slow, code-first walk through how LangGraph runs parallel branches, why same-key writes need a reducer, and how three join styles change how often a node runs. |
 | 43 | Sun 13 | [LangGraph: Send, Command, Runtime Context, Workflow Patterns](classes/2026-12-13-langgraph-send-command-runtime-context-workflow.md) | Module 2 control flow continues: MapReduce with Send, routing with Command, read-only runtime context, five workflow patterns, and a food-delivery complaint desk project. |
+| 44 | Sat 19 | [LangGraph checkpointers, threads and long chat history](classes/2026-12-19-langgraph-checkpointers-threads-and-long-chat.md) | How a LangGraph run saves a snapshot of its state after every super-step, how threads keep runs apart, and how to edit, store and trim that saved state. |
+| 45 | Sun 20 | [Long-term memory with the store, and streaming](classes/2026-12-20-long-term-memory-with-the-store-and-streaming.md) | The store for long-term memory, semantic search over memories, and the LangGraph stream modes for live progress. |
 <!-- END GENERATED: classes -->
 
 ## More resources
@@ -143,7 +145,7 @@ Already cloned? `git pull` brings the latest classes. Folder names changed in De
 - Project slides: [Meridian AI](https://meridian-ai-course.netlify.app) · [CrossExam](https://crossexam-course.netlify.app/)
 - [All class data as tables (CSV)](data/README.md): one file each for classes, timelines, resources, Colab notebooks and questions
 - [Recordings guide (PDF)](docs/recordings-guide.pdf): the name, section, description and chapters for every class recording
-- [Glossary](docs/glossary.md) · [Detailed glossary](docs/glossary-detailed.md) · [Colab notebooks](docs/colab-notebooks.md) · [MCP interview questions](docs/interview-questions-mcp.md) · [Links and community projects](docs/links-and-community.md)
+- [Glossary](docs/glossary.md) · [Detailed glossary](docs/glossary-detailed.md) · [Colab notebooks](docs/colab-notebooks.md) · [MCP interview questions](docs/interview-questions-mcp.md) · [GenAI and LangGraph interview questions](docs/interview-questions-genai-and-langgraph.md) · [Links and community projects](docs/links-and-community.md)
 
 Recordings are on the Krish Naik Academy platform: course "Agentic AI & AgentOps Specialization Bootcamp 3.0 with Cloud" → Live Session.
 

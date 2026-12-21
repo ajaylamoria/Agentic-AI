@@ -156,7 +156,7 @@ function home() {
   const n = order.filter(c => done[cid(c)]).length;
   const next = order.find(c => !done[cid(c)]) || order[0];
   return `<div class="band hero"><div class="wrap">
-    <h1>Agentic AI 3.0, all 44 classes in one place</h1>
+    <h1>Agentic AI 3.0, all ${order.length} classes in one place</h1>
     <p>Every class from Python setup to LangGraph: what was taught, why it matters, the code from class, the traps, and a short quiz. You've revised ${n} of ${order.length}.</p>
     <div class="row"><a class="btn" style="background:#fff;color:#1d2bd8;border-color:#fff" href="#${cid(next)}">${n ? 'Continue' : 'Start'} with class ${next.n}: ${esc(next.short || next.title)}</a></div>
     ${loopSvg}

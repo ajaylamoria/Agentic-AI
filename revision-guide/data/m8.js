@@ -1,5 +1,5 @@
 window.G = window.G || {mods: [], classes: [], glossary: []};
-G.mods.push({id: 'm8', name: 'LangGraph', blurb: 'State, nodes and edges; create_agent as a graph; super-steps, reducers and joins; Send, Command, runtime context and workflow patterns.'});
+G.mods.push({id: 'm8', name: 'LangGraph', blurb: 'State, nodes and edges; create_agent as a graph; super-steps, reducers and joins; Send, Command, runtime context and workflow patterns; checkpointers, the store and streaming.'});
 
 G.classes.push(
 /* ---------------- Class 39 ---------------- */
